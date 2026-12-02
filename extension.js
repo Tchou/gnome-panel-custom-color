@@ -10,13 +10,11 @@ export default class GnomePanelCustomColorExtension extends Extension {
         this._settingsSignalId = null;
         this._actorSignalIds = null;
         this._windowSignalIds = null;
-        this._delayedTimeoutId = null;
         this.colorChangeDebounce = null;
         this.old_hide = null;
     }
 
     enable() {
-        const self = this;
         this._settings = this.getSettings();
         this._actorSignalIds = new Map();
         this._windowSignalIds = new Map();
@@ -24,16 +22,16 @@ export default class GnomePanelCustomColorExtension extends Extension {
             (settings, key) => this.colorChanged(settings, key));
 
         this._actorSignalIds.set(Main.overview, [
-            Main.overview.connect('showing', () => { self._updateColor(); })
+            Main.overview.connect('showing', () => { this._updateColor(); })
         ]);
         // The "hide" signal is fired at the begining of the animation.
         // When _hideDone is called, it sets the panel style to null (reset);
         // We hijack this function to update the color immediately after _hideDone
         this.old_hide = Main.overview._hideDone;
-        Main.overview._hideDone = () => { self.old_hide.call(Main.overview); self._updateColor(); };
+        Main.overview._hideDone = () => { this.old_hide.call(Main.overview); this._updateColor(); };
 
         this._actorSignalIds.set(Main.sessionMode, [
-            Main.sessionMode.connect('updated', () => { self._updateColor(); })
+            Main.sessionMode.connect('updated', () => { this._updateColor(); })
         ]);
 
         for (const metaWindowActor of global.get_window_actors()) {
@@ -46,7 +44,7 @@ export default class GnomePanelCustomColorExtension extends Extension {
         ]);
 
         this._actorSignalIds.set(global.window_manager, [
-            global.window_manager.connect('kill-switch-workspace', () => { self._updateColor(); })
+            global.window_manager.connect('kill-switch-workspace', () => { this._updateColor(); })
         ]);
 
         this._updateColor();
